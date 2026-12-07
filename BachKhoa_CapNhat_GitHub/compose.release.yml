@@ -1,0 +1,5 @@
+# Overlay for a previously initialized staging/production stack.
+# RELEASE_IMAGE must be an immutable registry digest supplied by the updater.
+services:
+  app:
+    image: ${RELEASE_IMAGE:?Supply the tested image digest}

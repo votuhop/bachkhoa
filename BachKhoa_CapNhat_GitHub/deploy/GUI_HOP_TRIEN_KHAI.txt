@@ -1,0 +1,13 @@
+Gửi Hợp — triển khai hệ thống tra cứu hồ sơ Bách Khoa
+
+Gói này đã chuẩn bị mã nguồn và quy trình cập nhật. Chưa kết nối Actions/SSH và chưa có địa chỉ dùng chung mới.
+
+1. Đưa nội dung gói mã mới lên thư mục gốc repo votuhop/bachkhoa qua nhánh/PR, gồm cả thư mục ẩn .github. Không đưa nguyên ZIP lên rồi coi là đã cài; không nhập .env, storage, backups, các tệp mật khẩu hoặc dữ liệu công ty vào Git.
+2. Chuẩn bị máy chủ Docker/PostGIS, hostname HTTPS thử nghiệm và máy chủ chính thức tracuu.nhadatbachkhoa.com. Nếu cùng một máy, cần proxy chung, tránh hai Caddy cùng chiếm cổng 80/443. Không sửa website chính và AppSheet.
+3. Khởi tạo stack ở /srv/bachkhoa/staging và /srv/bachkhoa/production, cấu hình SSH/known_hosts trong hai GitHub Environments, rồi bật các biến triển khai theo deploy/CAP_NHAT_QUA_GITHUB.md.
+4. Từ đó, main qua kiểm tra sẽ cập nhật staging. Kiểm tra đạt rồi Hợp chạy workflow triển khai production bằng đúng digest đã chạy ở staging. Mỗi lần thay app đều sao lưu database và tài liệu; có khoảng bảo trì ngắn.
+5. Chuyển riêng kho trích lục và tài khoản cần dùng. Quốc: truongtanquoc2108@gmail.com; Hằng: ho6714405@gmail.com, quyền editor. Tài khoản tạo ở Cloud chưa tự sang máy chủ mới. Bàn giao mật khẩu riêng cho từng người.
+
+Tài liệu chi tiết: deploy/CAP_NHAT_QUA_GITHUB.md, deploy/DEMO_DUNG_CHUNG.md, deploy/HANDOFF.md, deploy/KHO_TRICH_LUC.md.
+
+Trước khi gửi link cho nhóm: kiểm tra bằng cửa sổ ẩn danh trên máy khác, thấy đăng nhập của Bách Khoa, không qua OpenAI; thử tài khoản riêng và tải lại tài liệu. Ghi rõ địa chỉ nào là bản thử nghiệm và địa chỉ nào là nơi nhập dữ liệu chính thức.
