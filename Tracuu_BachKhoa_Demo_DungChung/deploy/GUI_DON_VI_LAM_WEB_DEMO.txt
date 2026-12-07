@@ -1,0 +1,9 @@
+Anh/chị hỗ trợ cấp một môi trường demo riêng cho “Hệ thống tra cứu hồ sơ Bách Khoa” để nhóm nhân viên cùng kiểm tra.
+
+Ứng dụng: Node.js 22, PostgreSQL 16/PostGIS 3.5, lưu PDF/CAD riêng; có gói Docker Compose. Cần máy chủ Linux chạy Docker/Compose, HTTPS và tài khoản SSH triển khai hoặc bên anh/chị tự triển khai theo gói. Cấu hình khởi điểm để đánh giá: 2 vCPU, RAM 4 GB, SSD tùy dung lượng thử nghiệm.
+
+Có thể dùng tên miền thử nghiệm của đơn vị hoặc đề xuất demo-tracuu.nhadatbachkhoa.com sau khi xác nhận DNS. Chưa thay đổi website nhadatbachkhoa.com, email hay AppSheet. Demo chỉ dùng dữ liệu minh họa, đăng nhập bằng tài khoản riêng của ứng dụng, không yêu cầu đăng nhập OpenAI.
+
+Nhờ anh/chị xác nhận khả năng đáp ứng, địa chỉ thử nghiệm, người phụ trách triển khai, thời hạn sử dụng và báo phí trước khi phát sinh. Thông tin truy cập bàn giao qua kênh bảo mật, không gửi mật khẩu trong nhóm.
+
+Gói kèm có compose.staging.yml và hướng dẫn deploy/DEMO_DUNG_CHUNG.md. Hiện chưa có link demo mới; cần triển khai và nghiệm thu trước khi chia sẻ cho nhóm.

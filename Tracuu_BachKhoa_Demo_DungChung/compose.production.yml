@@ -1,0 +1,71 @@
+# Standalone deployment on a server with ports 80/443 available.
+# Run with: docker compose --env-file .env.production -f compose.production.yml up -d --build
+name: bachkhoa-tracuu
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_DB: atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env.production first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U atlas -d atlas]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://atlas:${POSTGRES_PASSWORD:?Generate .env.production first}@db:5432/atlas
+      PORT: 3000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Generate .env.production first}
+      SEED_DEMO: 'false'
+      COOKIE_SECURE: 'true'
+      APP_ORIGINS: https://tracuu.nhadatbachkhoa.com
+      TRUST_PROXY_HOPS: '1'
+      GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
+      GOOGLE_MAP_ID: ${GOOGLE_MAP_ID:-DEMO_MAP_ID}
+    volumes:
+      - documents:/app/storage
+    networks: [database, web]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy-config:/config
+    networks: [web]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+networks:
+  database:
+    internal: true
+  web:
+volumes:
+  database:
+  documents:
+  certificates:
+  caddy-config:
