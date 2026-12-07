@@ -1,0 +1,11 @@
+.local/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+storage/
+backups/
+deploy/cloud/.cloud.env
+deploy/cloud/sqlserver/
+deploy/cloud/documents/

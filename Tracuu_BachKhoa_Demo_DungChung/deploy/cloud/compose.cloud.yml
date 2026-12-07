@@ -1,0 +1,55 @@
+name: bachkhoa-cloud
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${BK_SA_PASSWORD:?Missing cloud configuration}
+    volumes:
+      - sql-data:/var/opt/mssql
+      - ./sqlserver:/backup:ro
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 6s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+  restore:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
+    command: ["-S", "db", "-U", "sa", "-C", "-b", "-i", "/setup/restore.sql"]
+    environment:
+      SQLCMDPASSWORD: ${BK_SA_PASSWORD}
+      BK_APP_PASSWORD: ${BK_APP_PASSWORD:?Missing application password}
+    volumes:
+      - ./restore.sql:/setup/restore.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.sqlserver
+    environment:
+      DB_ENGINE: sqlserver
+      SQLSERVER_CONNECTION_STRING: "Driver={ODBC Driver 18 for SQL Server};Server=db,1433;Database=BachKhoa_Demo;UID=bachkhoa_web;PWD=${BK_APP_PASSWORD};Encrypt=yes;TrustServerCertificate=yes;"
+      ADMIN_EMAIL: admin@demo.invalid
+      ADMIN_PASSWORD: ${BK_BOOTSTRAP_PASSWORD:?Missing bootstrap password}
+      SEED_DEMO: "true"
+      DEMO_LOGIN_ENABLED: "true"
+      COOKIE_SECURE: "true"
+      TRUST_PROXY_HOPS: "1"
+      APP_ORIGINS: ${APP_ORIGINS:-}
+      STORAGE_DIR: /app/storage
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./documents/chia-se:/app/storage
+    depends_on:
+      restore:
+        condition: service_completed_successfully
+    restart: unless-stopped
+volumes:
+  sql-data:

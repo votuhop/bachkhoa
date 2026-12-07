@@ -2,7 +2,25 @@
 
 # Hệ thống tra cứu hồ sơ — hệ thống bản đồ hồ sơ
 
+## Lưu dữ liệu bằng Microsoft SQL Server trên Windows
+
+Ứng dụng hỗ trợ SQL Server và PostgreSQL. Để dùng SQL Server LocalDB, chạy Node.js bằng tài khoản Windows sở hữu instance. Cài thư viện với `npm ci`, tạo một database trống trong LocalDB rồi thêm các dòng sau vào tệp môi trường của ứng dụng. Giữ các thiết lập tài khoản quản trị, chế độ demo và thư mục tài liệu của môi trường đó.
+
+```dotenv
+DB_ENGINE=sqlserver
+SQLSERVER_INSTANCE=BachKhoa
+SQLSERVER_DATABASE=BachKhoa_NoiBo
+```
+
+Ứng dụng tự tạo bảng khi khởi động. Với SQL Server qua ODBC, có thể đặt `SQLSERVER_CONNECTION_STRING` thay cho hai biến instance và database. Với PostgreSQL, dùng `DB_ENGINE=postgres` và `DATABASE_URL`.
+
+Khi chuyển từ PostgreSQL, dùng `node --env-file=<cấu-hình> scripts/migrate-sqlserver.js --rehearse` để thử sao chép và đối chiếu từng trường. Tệp cấu hình cần có `DATABASE_URL` của nguồn và thông tin SQL Server đích. Dừng ứng dụng nguồn trước khi chạy lại với `--copy`. Đích phải trống. Giữ nguyên thư mục `STORAGE_DIR` chứa PDF/CAD hoặc sao chép thư mục này khi chuyển máy. Sao lưu database SQL Server và thư mục tài liệu cùng thời điểm.
+
 Bản đầu chạy được với React, Leaflet, Express, PostgreSQL 16/PostGIS 3.5. Tài liệu nằm ngoài webroot; cơ sở dữ liệu chỉ lưu thông tin, khóa lưu trữ và phiên bản.
+
+### Khôi phục bản sao SQL Server trên máy Linux
+
+Trên máy Linux x86-64 có Docker Compose, đặt hai bản sao lưu `BachKhoa_Demo.bak` và `BachKhoa_NoiBo.bak` vào `deploy/cloud/sqlserver/`. Đặt các tệp PDF/CAD tương ứng vào `deploy/cloud/documents/chia-se/` và `deploy/cloud/documents/noi-bo/`. Chạy `bash deploy/cloud/start-cloud.sh` từ thư mục ứng dụng. Lần đầu, script tạo mật khẩu dịch vụ trong `deploy/cloud/.cloud.env` và khôi phục các database chưa tồn tại. Bản web dùng `BachKhoa_Demo` và lắng nghe tại `127.0.0.1:3000` trên máy chủ. Dùng HTTPS qua reverse proxy để người khác đăng nhập.
 
 ## Chạy tại Cloud hiện tại
 
